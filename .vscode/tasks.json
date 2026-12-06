@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "test: Caddy cert-broker plugin",
+      "type": "shell",
+      "command": "go test ./...",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "build: Caddy with cert-broker plugin",
+      "type": "shell",
+      "command": "xcaddy build --with github.com/fl-kmarston/caddy-cert-broker=.",
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

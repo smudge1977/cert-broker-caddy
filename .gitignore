@@ -1,0 +1,4 @@
+caddy
+*.pem
+*.key
+*.crt
