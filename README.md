@@ -52,6 +52,15 @@ login_pem /etc/caddy/cert-broker/login.pem
 }
 ```
 
+## Design decisions and current limitations
+
+- **Issuer identity:** `IssuerKey` includes the broker endpoint and a fingerprint of the provisioned mTLS client certificate. This keeps certificates obtained through different brokers or login identities in separate Caddy storage namespaces without embedding secret material in the key.
+- **Credential loading:** the mTLS certificate/key are loaded when Caddy provisions the issuer and retained by its HTTP client. Current broker login certificates have approximately ten-year validity, but replacing the files does not update an already-running Caddy instance. A Caddy reload/restart is required after client credential rotation. Dynamic reload of login credentials is a backlog item.
+- **Retries:** the plugin returns issuance failures to CertMagic. Caddy/CertMagic remains responsible for backoff and retrying transient broker, ACME, DNS-01, timeout, and availability failures while continuing to serve an existing certificate.
+- **Broker names:** cert-broker accepts multiple names from one CSR, but current Caddy/CertMagic automation normally obtains one managed certificate per subject. Multi-name behavior should therefore be considered untested until the broker and Caddy integration exercise it together. The broker helper tooling currently accepts one requested name.
+- **Wildcards:** wildcard CSR names are currently rejected by cert-broker. Wildcard Caddy sites are not supported by this integration until broker-side wildcard authorization, DNS-01, and issuance are added.
+- **Trust domains:** broker HTTPS server trust, the mTLS login CA, and the CA issuing Caddy service certificates are independent trust decisions. The public-root case needs no configured `server_ca`; local/private issuers still require the service certificate CA to be trusted by clients.
+
 ## Security properties
 
 - The served private key is generated and stored by Caddy/CertMagic.
@@ -62,6 +71,15 @@ login_pem /etc/caddy/cert-broker/login.pem
 - No AWS, Route 53, ACME account, or DNS-01 credentials belong on the Caddy host.
 
 A broker using a private CA for issued site certificates requires clients of the Caddy service to trust that CA. This is distinct from both the broker HTTPS trust and the mTLS client-login CA.
+
+## Broker backlog
+
+The PoC is tracked alongside these broker follow-ups:
+
+- dynamic/reloadable mTLS client credential rotation;
+- explicit multi-name certificate support and client tooling coverage;
+- authorized wildcard issuance;
+- health, readiness, and metrics endpoints.
 
 ## Development
 
