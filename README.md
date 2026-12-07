@@ -21,7 +21,7 @@ export PATH="$(go env GOPATH)/bin:$PATH"
 Then build Caddy:
 
 ```sh
-xcaddy build --with github.com/smudge1977/cert-broker-caddy
+xcaddy build --with github.com/smudge1977/cert-broker-caddy@v0.1.0
 ```
 
 For local development:
