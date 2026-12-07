@@ -11,7 +11,7 @@
     {
       "label": "build: Caddy with cert-broker plugin",
       "type": "shell",
-      "command": "xcaddy build --with github.com/fl-kmarston/caddy-cert-broker=.",
+      "command": "xcaddy build --with github.com/smudge1977/cert-broker-caddy=.",
       "group": "build",
       "problemMatcher": []
     }

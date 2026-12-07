@@ -6,14 +6,28 @@ The plugin never performs ACME or DNS-01. Caddy generates and retains the served
 
 ## Build with xcaddy
 
+Install `xcaddy` with a current Go toolchain:
+
 ```sh
-xcaddy build --with github.com/fl-kmarston/caddy-cert-broker
+go install github.com/caddyserver/xcaddy/cmd/xcaddy@latest
+```
+
+Ensure `$(go env GOPATH)/bin` is on your `PATH`:
+
+```sh
+export PATH="$(go env GOPATH)/bin:$PATH"
+```
+
+Then build Caddy:
+
+```sh
+xcaddy build --with github.com/smudge1977/cert-broker-caddy
 ```
 
 For local development:
 
 ```sh
-xcaddy build --with github.com/fl-kmarston/caddy-cert-broker=.
+xcaddy build --with github.com/smudge1977/cert-broker-caddy=.
 ```
 
 ## Caddyfile

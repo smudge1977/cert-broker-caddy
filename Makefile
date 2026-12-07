@@ -12,7 +12,7 @@ format:
 	$(GO) fmt ./...
 
 build-caddy:
-	xcaddy build --with github.com/fl-kmarston/caddy-cert-broker=.
+	xcaddy build --with github.com/smudge1977/cert-broker-caddy=.
 
 clean:
 	rm -f caddy

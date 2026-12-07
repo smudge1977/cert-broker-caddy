@@ -1,4 +1,4 @@
-module github.com/fl-kmarston/caddy-cert-broker
+module github.com/smudge1977/cert-broker-caddy
 
 go 1.26.8
 
