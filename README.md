@@ -1,6 +1,6 @@
 # Caddy cert-broker issuer
 
-A proof-of-concept Caddy module that obtains and renews certificates through the cert-broker `/renew` API using mutual TLS.
+A proof-of-concept Caddy module that obtains and renews certificates through the [cert-broker-core](https://github.com/smudge1977/cert-broker-core) `/renew` API using mutual TLS.
 
 The plugin never performs ACME or DNS-01. Caddy generates and retains the served private key, submits only a CSR, and cert-broker remains responsible for authorization, ACME, DNS credentials, and issuance.
 
@@ -33,10 +33,10 @@ xcaddy build --with github.com/smudge1977/cert-broker-caddy=.
 ## Caddyfile
 
 ```caddyfile
-thing.lab181.keithmarston.me.uk {
+thing.site.example.com {
     tls {
         issuer cert_broker {
-            broker_url https://broker.keithmarston.me.uk/renew
+            broker_url https://broker.example.com/renew
             client_cert /etc/caddy/cert-broker/client.crt
             client_key /etc/caddy/cert-broker/client.key
             # server_ca /etc/caddy/cert-broker/server-ca.pem
@@ -59,7 +59,7 @@ login_pem /etc/caddy/cert-broker/login.pem
 ```json
 {
   "module": "cert_broker",
-  "broker_url": "https://broker.keithmarston.me.uk/renew",
+  "broker_url": "https://broker.example.com/renew",
   "client_cert": "/etc/caddy/cert-broker/client.crt",
   "client_key": "/etc/caddy/cert-broker/client.key",
   "timeout": "5m"
@@ -71,7 +71,7 @@ login_pem /etc/caddy/cert-broker/login.pem
 - **Issuer identity:** `IssuerKey` includes the broker endpoint and a fingerprint of the provisioned mTLS client certificate. This keeps certificates obtained through different brokers or login identities in separate Caddy storage namespaces without embedding secret material in the key.
 - **Credential loading:** the mTLS certificate/key are loaded when Caddy provisions the issuer and retained by its HTTP client. Current broker login certificates have approximately ten-year validity, but replacing the files does not update an already-running Caddy instance. A Caddy reload/restart is required after client credential rotation. Dynamic reload of login credentials is a backlog item.
 - **Retries:** the plugin returns issuance failures to CertMagic. Caddy/CertMagic remains responsible for backoff and retrying transient broker, ACME, DNS-01, timeout, and availability failures while continuing to serve an existing certificate.
-- **Broker names:** cert-broker accepts multiple names from one CSR, but current Caddy/CertMagic automation normally obtains one managed certificate per subject. Multi-name behavior should therefore be considered untested until the broker and Caddy integration exercise it together. The broker helper tooling currently accepts one requested name.
+- **Broker names:** cert-broker accepts multiple names from one CSR, but current Caddy/CertMagic automation normally obtains one managed certificate per subject. Multi-name handling remains tracked and tested before it is guaranteed.
 - **Wildcards:** wildcard CSR names are currently rejected by cert-broker. Wildcard Caddy sites are not supported by this integration until broker-side wildcard authorization, DNS-01, and issuance are added.
 - **Trust domains:** broker HTTPS server trust, the mTLS login CA, and the CA issuing Caddy service certificates are independent trust decisions. The public-root case needs no configured `server_ca`; local/private issuers still require the service certificate CA to be trusted by clients.
 
@@ -93,7 +93,8 @@ The PoC is tracked alongside these broker follow-ups:
 - dynamic/reloadable mTLS client credential rotation;
 - explicit multi-name certificate support and client tooling coverage;
 - authorized wildcard issuance;
-- health, readiness, and metrics endpoints.
+- health, readiness, and metrics endpoints;
+- compatibility testing with the broker health/readiness contract where applicable.
 
 ## Development
 
@@ -105,4 +106,6 @@ xcaddy list-modules | grep tls.issuance.cert_broker
 
 The integration test generates a private test CA and verifies a full mTLS request/response cycle against an HTTPS test broker.
 
-Related work: cert-broker issues 18 and 19.
+Related work is tracked in this repository's issues and in the [cert-broker-core backlog](https://github.com/smudge1977/cert-broker-core/issues).
+
+Published under the [Apache License 2.0](LICENSE). Release procedure: [RELEASING.md](RELEASING.md).
